@@ -4,22 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Portfolio</title>
-  <!-- 분리한 CSS 파일 연결 -->
   <link rel="stylesheet" href="./css/style.css?v=2">
 </head>
 <body>
   <header>
     <nav>
       <div class="logo">MyPage</div>
+
       <div>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#contact">Contact</a>
       </div>
+
+      <button id="themeToggle" type="button" aria-pressed="false">
+        🌙 다크 모드
+      </button>
     </nav>
   </header>
 
-  <div class="container">
+  <main class="container">
     <section id="about">
       <h1>안녕하세요, 저는 우준입니다.</h1>
       <p>
@@ -30,8 +34,9 @@
 
     <section id="projects">
       <h2>Projects</h2>
+
       <div class="projects-grid">
-        <div class="project-card">
+        <article class="project-card">
           <h3>Project Name 1</h3>
           <div>
             <span class="tag">HTML</span>
@@ -41,9 +46,9 @@
             개인 포트폴리오 웹사이트입니다. GitHub Pages를 활용하여 호스팅하였으며,
             반응형 웹 디자인을 적용했습니다.
           </p>
-        </div>
+        </article>
 
-        <div class="project-card">
+        <article class="project-card">
           <h3>Project Name 2</h3>
           <div>
             <span class="tag">Python</span>
@@ -53,7 +58,7 @@
             데이터 분석을 통해 유의미한 시각화 자료를 도출한 토이 프로젝트입니다.
             Pandas와 Matplotlib을 사용했습니다.
           </p>
-        </div>
+        </article>
       </div>
     </section>
 
@@ -68,11 +73,32 @@
         </li>
       </ul>
     </section>
-  </div>
+  </main>
 
   <footer>
     <p>&copy; 2026 Jong-Beom Jeong. All rights reserved.</p>
-    <p>Built with pure HTML &amp; CSS</p>
+    <p>Built with HTML, CSS &amp; JavaScript</p>
   </footer>
+
+  <script>
+    const themeToggle = document.querySelector("#themeToggle");
+
+    function updateButton(isDark) {
+      themeToggle.textContent = isDark ? "☀️ 라이트 모드" : "🌙 다크 모드";
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+    }
+
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark-mode");
+      updateButton(true);
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      updateButton(isDark);
+    });
+  </script>
 </body>
 </html>
