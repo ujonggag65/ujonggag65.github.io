@@ -1,104 +1,446 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Portfolio</title>
-  <link rel="stylesheet" href="./css/style.css?v=2">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 습관 플래너</title>
+  <style>
+    :root {
+      --green: #242424;
+      --green-dark: #111111;
+      --green-light: #eeeeee;
+      --cream: #f7f7f7;
+      --ink: #202020;
+      --muted: #777777;
+      --line: #e7e7e7;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 48px 20px;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+    }
+
+    .page { width: min(100%, 680px); margin: 0 auto; }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 34px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 7vw, 46px);
+      letter-spacing: -2px;
+    }
+
+    .subtitle {
+      margin: 10px 0 28px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .progress-card {
+      padding: 24px;
+      margin-bottom: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #111111 0%, #555555 100%);
+      color: var(--white);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-label { font-size: 14px; opacity: 0.88; }
+    .progress-number { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+    .progress-count { font-size: 13px; opacity: 0.8; }
+
+    .track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.23);
+    }
+
+    .bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #bdbdbd 0%, #f5f5f5 100%);
+      transition: width 250ms ease;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 2px 12px;
+    }
+
+    .list-heading h2 { margin: 0; font-size: 18px; }
+    .list-heading span { color: var(--muted); font-size: 12px; }
+
+    .habit-list { display: grid; gap: 10px; }
+
+    .habit {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 72px;
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--white);
+      cursor: pointer;
+      transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
+    }
+
+    .habit:hover { transform: translateY(-1px); border-color: #bdbdbd; }
+    .habit.is-done { background: #f5f5f5; border-color: #d6d6d6; }
+
+    .habit input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--green);
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .habit-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green-light);
+      font-size: 18px;
+    }
+
+    .habit-name { font-size: 15px; font-weight: 650; }
+    .habit.is-done .habit-name { color: var(--muted); text-decoration: line-through; }
+    .habit-note { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+    .message {
+      min-height: 24px;
+      margin: 18px 2px 0;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 650;
+      text-align: center;
+    }
+
+    .reset {
+      display: block;
+      margin: 18px auto 0;
+      padding: 9px 14px;
+      border: 1px solid #dfe4dc;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reset:hover { background: #eeeeee; color: var(--ink); }
+
+    .month-card {
+      margin-top: 34px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--white);
+    }
+
+    .month-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .month-top h2 { margin: 0; font-size: 18px; }
+    .month-top p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .month-nav { display: flex; gap: 7px; }
+    .month-nav button {
+      width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; color: var(--ink); font-size: 18px; cursor: pointer;
+    }
+    .month-nav button:hover:not(:disabled) { background: #eeeeee; }
+    .month-nav button:disabled { color: #c5c5c5; cursor: default; }
+
+    .month-stats {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 16px 0; padding: 13px 16px; border-radius: 14px;
+      background: linear-gradient(120deg, #151515 0%, #555555 100%); color: #fff;
+    }
+    .month-stats-label { color: #dddddd; font-size: 12px; }
+    .month-rate { margin-top: 3px; font-size: 27px; font-weight: 800; }
+    .month-detail { color: #eeeeee; font-size: 11px; text-align: right; }
+
+    .calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+    .calendar-weekdays { margin-bottom: 6px; }
+    .calendar-weekday { padding: 4px 0; color: var(--muted); font-size: 11px; text-align: center; }
+    .calendar-day {
+      display: flex; min-height: 58px; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    }
+    .calendar-day .day-number { font-size: 12px; font-weight: 700; }
+    .calendar-day .day-percent { color: var(--muted); font-size: 10px; }
+    .calendar-day.is-partial { border-color: #d8d8d8; background: #e8e8e8; }
+    .calendar-day.is-full { border-color: #222; background: #222; color: #fff; }
+    .calendar-day.is-full .day-percent { color: #eeeeee; }
+    .calendar-day.is-today { outline: 2px solid #999; outline-offset: 1px; }
+    .calendar-day.is-future { border-style: dashed; background: #f8f8f8; color: #bdbdbd; }
+    .calendar-legend { display: flex; justify-content: center; gap: 14px; margin-top: 12px; color: var(--muted); font-size: 10px; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border: 1px solid #ccc; border-radius: 3px; vertical-align: -1px; }
+    .legend-dot.partial { background: #e8e8e8; }
+    .legend-dot.full { border-color: #222; background: #222; }
+
+    footer {
+      margin-top: 34px;
+      color: #929a93;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 30px 16px; }
+      .progress-card { padding: 20px; }
+      .habit { gap: 11px; padding: 13px; }
+      .month-card { padding: 14px; }
+      .calendar-weekdays, .calendar-grid { gap: 3px; }
+      .calendar-day { min-height: 48px; border-radius: 8px; }
+      .month-detail { max-width: 105px; line-height: 1.5; }
+    }
+  </style>
 </head>
 <body>
-  <header>
-    <nav>
-      <div class="logo">MyPage</div>
+  <main class="page">
+    <div class="topline">
+      <span>DAILY RHYTHM</span>
+      <span class="date" id="todayDate"></span>
+    </div>
 
-      <div>
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
+    <h1>오늘의 습관</h1>
+    <p class="subtitle">작은 습관이 모여 더 나은 하루를 만들어요.<br />오늘의 나를 위한 체크리스트를 완성해 보세요.</p>
+
+    <section class="progress-card" aria-label="오늘의 진행 상황">
+      <div class="progress-top">
+        <div>
+          <div class="progress-label">오늘의 완료율</div>
+          <div class="progress-number" id="percent">0%</div>
+        </div>
+        <div class="progress-count" id="count">0 / 5 완료</div>
       </div>
-
-      <button id="themeToggle" type="button" aria-pressed="false">
-        🌙 다크 모드
-      </button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <section id="about">
-      <h1>안녕하세요, 저는 우준입니다.</h1>
-      <p>
-        문제를 해결하고 새로운 것을 배우는 것을 좋아하는 개발자입니다.
-        간결하고 효율적인 코드를 작성하는 데 관심이 많습니다.
-      </p>
-    </section>
-
-    <section id="projects">
-      <h2>Projects</h2>
-
-      <div class="projects-grid">
-        <article class="project-card">
-          <h3>Project Name 1</h3>
-          <div>
-            <span class="tag">HTML</span>
-            <span class="tag">CSS</span>
-          </div>
-          <p>
-            개인 포트폴리오 웹사이트입니다. GitHub Pages를 활용하여 호스팅하였으며,
-            반응형 웹 디자인을 적용했습니다.
-          </p>
-        </article>
-
-        <article class="project-card">
-          <h3>Project Name 2</h3>
-          <div>
-            <span class="tag">Python</span>
-            <span class="tag">Data Analysis</span>
-          </div>
-          <p>
-            데이터 분석을 통해 유의미한 시각화 자료를 도출한 토이 프로젝트입니다.
-            Pandas와 Matplotlib을 사용했습니다.
-          </p>
-        </article>
+      <div class="track" role="progressbar" aria-label="습관 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="bar" id="progressBar"></div>
       </div>
     </section>
 
-    <section id="contact">
-      <h2>Contact</h2>
-      <p>협업이나 기타 문의 사항이 있으시다면 언제든 연락주세요.</p>
-      <ul>
-        <li>Email: ujonggag@gmail.com</li>
-        <li>
-          GitHub:
-          <a href="https://github.com/ujonggag65">github.com/ujonggag65</a>
-        </li>
-      </ul>
+    <div class="list-heading">
+      <h2>오늘의 체크리스트</h2>
+      <span>하나씩 천천히 해봐요</span>
+    </div>
+
+    <section class="habit-list" id="habitList" aria-label="습관 목록"></section>
+    <p class="message" id="message" aria-live="polite"></p>
+    <button class="reset" id="resetButton" type="button">오늘 기록 초기화</button>
+
+    <section class="month-card" aria-label="월간 습관 달력">
+      <div class="month-top">
+        <div>
+          <h2 id="monthHeading">월간 달력</h2>
+          <p>날짜별 완료율과 이번 달 성공률을 확인해요.</p>
+        </div>
+        <div class="month-nav">
+          <button id="prevMonth" type="button" aria-label="이전 달">‹</button>
+          <button id="nextMonth" type="button" aria-label="다음 달">›</button>
+        </div>
+      </div>
+      <div class="month-stats">
+        <div>
+          <div class="month-stats-label">이번 달 습관 성공률</div>
+          <div class="month-rate" id="monthPercent">0%</div>
+        </div>
+        <div class="month-detail" id="monthDetail"></div>
+      </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <div class="calendar-weekday">일</div><div class="calendar-weekday">월</div><div class="calendar-weekday">화</div>
+        <div class="calendar-weekday">수</div><div class="calendar-weekday">목</div><div class="calendar-weekday">금</div><div class="calendar-weekday">토</div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-legend">
+        <span><i class="legend-dot"></i>기록 없음</span>
+        <span><i class="legend-dot partial"></i>일부 완료</span>
+        <span><i class="legend-dot full"></i>모두 완료</span>
+      </div>
     </section>
+
+    <footer>하루에 하나씩, 나만의 리듬을 만들어 가요 🌱</footer>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Jong-Beom Jeong. All rights reserved.</p>
-    <p>Built with HTML, CSS &amp; JavaScript</p>
-  </footer>
-
   <script>
-    const themeToggle = document.querySelector("#themeToggle");
+    // 이 배열의 이름과 설명을 바꾸면 나만의 습관 목록으로 수정할 수 있어요.
+    const habits = [
+      { id: "water", icon: "💧", name: "물 충분히 마시기", note: "물 한 잔부터 시작하기" },
+      { id: "stretch", icon: "🧘", name: "10분 스트레칭하기", note: "몸과 마음을 가볍게" },
+      { id: "read", icon: "📖", name: "책 10쪽 읽기", note: "짧은 시간도 괜찮아요" },
+      { id: "plan", icon: "✍️", name: "오늘 할 일 정리하기", note: "가장 중요한 일 세 가지 적기" },
+      { id: "phone", icon: "🌙", name: "잠들기 전 휴대폰 내려놓기", note: "나를 위한 편안한 마무리" }
+    ];
 
-    function updateButton(isDark) {
-      themeToggle.textContent = isDark ? "☀️ 라이트 모드" : "🌙 다크 모드";
-      themeToggle.setAttribute("aria-pressed", String(isDark));
-    }
+    const today = new Date();
+    const dateKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+    const storageKey = `daily-rhythm-${dateKey}`;
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    const checked = { ...saved };
 
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark") {
-      document.body.classList.add("dark-mode");
-      updateButton(true);
-    }
+    document.getElementById("todayDate").textContent = new Intl.DateTimeFormat("ko-KR", {
+      year: "numeric", month: "long", day: "numeric", weekday: "long"
+    }).format(today);
 
-    themeToggle.addEventListener("click", () => {
-      const isDark = document.body.classList.toggle("dark-mode");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-      updateButton(isDark);
+    const habitList = document.getElementById("habitList");
+    const monthCursor = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    habits.forEach((habit) => {
+      const label = document.createElement("label");
+      label.className = "habit";
+      label.dataset.id = habit.id;
+      label.innerHTML = `
+        <input type="checkbox" aria-label="${habit.name}" ${checked[habit.id] ? "checked" : ""} />
+        <span class="habit-icon" aria-hidden="true">${habit.icon}</span>
+        <span>
+          <span class="habit-name">${habit.name}</span>
+          <span class="habit-note">${habit.note}</span>
+        </span>
+      `;
+      habitList.appendChild(label);
+
+      const checkbox = label.querySelector("input");
+      label.classList.toggle("is-done", checkbox.checked);
+      checkbox.addEventListener("change", () => {
+        checked[habit.id] = checkbox.checked;
+        label.classList.toggle("is-done", checkbox.checked);
+        localStorage.setItem(storageKey, JSON.stringify(checked));
+        updateProgress();
+      });
     });
+
+    function updateProgress() {
+      const done = habits.filter((habit) => checked[habit.id]).length;
+      const percent = Math.round((done / habits.length) * 100);
+      document.getElementById("percent").textContent = `${percent}%`;
+      document.getElementById("count").textContent = `${done} / ${habits.length} 완료`;
+      document.getElementById("progressBar").style.width = `${percent}%`;
+      document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", percent);
+      document.getElementById("message").textContent = percent === 100
+        ? "오늘의 습관을 모두 완료했어요! 정말 멋져요 🎉"
+        : done > 0 ? "좋아요! 꾸준히 이어가고 있어요 🌿" : "작은 체크 하나부터 시작해 볼까요?";
+      renderCalendar();
+    }
+
+    function makeDateKey(year, monthIndex, day) {
+      return [year, String(monthIndex + 1).padStart(2, "0"), String(day).padStart(2, "0")].join("-");
+    }
+
+    function readDayRecord(key) {
+      try { return JSON.parse(localStorage.getItem(`daily-rhythm-${key}`) || "{}"); }
+      catch (error) { return {}; }
+    }
+
+    function renderCalendar() {
+      const year = monthCursor.getFullYear();
+      const month = monthCursor.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstWeekday = new Date(year, month, 1).getDay();
+      const currentMonth = year === today.getFullYear() && month === today.getMonth();
+      const futureMonth = new Date(year, month, 1) > new Date(today.getFullYear(), today.getMonth(), 1);
+      const elapsedDays = futureMonth ? 0 : (currentMonth ? today.getDate() : daysInMonth);
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      document.getElementById("monthHeading").textContent = new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric", month: "long"
+      }).format(monthCursor);
+      document.getElementById("nextMonth").disabled = currentMonth || futureMonth;
+
+      for (let i = 0; i < firstWeekday; i++) {
+        const blank = document.createElement("div");
+        blank.setAttribute("aria-hidden", "true");
+        grid.appendChild(blank);
+      }
+
+      let checkedTotal = 0;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = makeDateKey(year, month, day);
+        const record = readDayRecord(key);
+        const done = habits.filter((habit) => record[habit.id]).length;
+        const isFuture = futureMonth || (currentMonth && day > today.getDate());
+        const percent = isFuture ? null : Math.round((done / habits.length) * 100);
+        if (!isFuture) checkedTotal += done;
+
+        const cell = document.createElement("div");
+        cell.className = "calendar-day";
+        if (percent === 100) cell.classList.add("is-full");
+        else if (percent > 0) cell.classList.add("is-partial");
+        if (isFuture) cell.classList.add("is-future");
+        if (key === dateKey) cell.classList.add("is-today");
+        cell.setAttribute("aria-label", isFuture ? `${day}일, 아직 날짜가 되지 않았습니다` : `${day}일, 완료율 ${percent}%`);
+        cell.innerHTML = `<span class="day-number">${day}</span><span class="day-percent">${isFuture ? "·" : `${percent}%`}</span>`;
+        grid.appendChild(cell);
+      }
+
+      const denominator = habits.length * elapsedDays;
+      const monthPercent = denominator ? Math.round((checkedTotal / denominator) * 100) : 0;
+      document.getElementById("monthPercent").textContent = `${monthPercent}%`;
+      document.getElementById("monthDetail").textContent = elapsedDays
+        ? `${elapsedDays}일 기준 · ${checkedTotal}/${denominator}개 습관 완료`
+        : "아직 기록 기간이 시작되지 않았어요";
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      monthCursor.setMonth(monthCursor.getMonth() - 1);
+      renderCalendar();
+    });
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      monthCursor.setMonth(monthCursor.getMonth() + 1);
+      renderCalendar();
+    });
+
+    document.getElementById("resetButton").addEventListener("click", () => {
+      habits.forEach((habit) => { checked[habit.id] = false; });
+      localStorage.removeItem(storageKey);
+      habitList.querySelectorAll("input[type='checkbox']").forEach((checkbox) => {
+        checkbox.checked = false;
+        checkbox.closest(".habit").classList.remove("is-done");
+      });
+      updateProgress();
+    });
+
+    updateProgress();
   </script>
 </body>
 </html>
